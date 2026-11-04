@@ -17,7 +17,7 @@ def etapes_par_defaut() -> list:
     # L'ordre compte : on récupère l'audio, puis on traduit, puis on classe le texte traduit.
     return [
         EtapeMedia(),
-        EtapeLangue(parametres.langue_api_url, parametres.langue_api_cle),
+        EtapeLangue(parametres.langue_api_url, parametres.langue_api_cle, type_api=parametres.langue_api_type),
         EtapeClassification(parametres.classification_api_url, parametres.classification_api_cle),
     ]
 

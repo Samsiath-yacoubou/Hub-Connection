@@ -24,6 +24,7 @@ from app.appels.audio import pcm16_vers_wav, rms
 from app.config import parametres
 from app.db import SessionLocal
 from app.models import Message
+from app.pipeline import api_enarilab
 from app.pipeline.executeur import traiter_ids
 from app.stockage import enregistrer_audio
 
@@ -257,6 +258,16 @@ class Gestionnaire:
         """Envoie un segment à l'API de langue (même adresse et même format que pour un fichier audio)."""
         if self._client is None:
             self._client = creer_client_langue()
+        if parametres.langue_api_type == api_enarilab.TYPE_ENARILAB:
+            langue = api_enarilab.code_langue(appel.langue)
+            if langue is None:
+                raise ValueError("langue de l'appel inconnue : l'API de langue ne la devine pas")
+            resultat = await api_enarilab.appeler_async(
+                self._client, parametres.langue_api_url, parametres.langue_api_cle, langue, wav, f"{appel.id}-{segment.sequence}.wav",
+                id_externe=f"{appel.id}-{segment.sequence}", source="ligne_verte", canal="telephone", zone=appel.zone)
+            if not resultat["traduction"] and langue == "fra":
+                resultat["traduction"] = resultat["transcription"]
+            return resultat
         en_tetes = {"Authorization": f"Bearer {parametres.langue_api_cle}"} if parametres.langue_api_cle else {}
         champs = {"langue": appel.langue or "", "langue_cible": "fr", "appel_id": appel.id,
                   "sequence": str(segment.sequence), "piste": segment.piste}

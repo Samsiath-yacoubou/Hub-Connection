@@ -67,6 +67,26 @@ Si votre API fonctionne autrement (format, flux continu), seules deux fonctions 
 
 Si l'API de langue n'est pas joignable pendant un appel, l'appel est quand même enregistré. Il sera traduit en entier plus tard, avec le bouton « Relancer les messages en attente ».
 
+### Brancher l'API langue d'EnariLab
+
+Documentation : https://enarilab.xyz/developpeurs (demande d'accès sur `/developpeurs/acces`). Dans le `.env` :
+
+```
+HUB_LANGUE_API_TYPE=enarilab
+HUB_LANGUE_API_URL=https://<adresse communiquée avec la clé>
+HUB_LANGUE_API_CLE=enl_...
+```
+
+Ce que le hub fait alors, et ce qu'il faut savoir :
+
+- **La langue doit être connue** (`fon`, `yo`/`yor`, `ewe`, `bba`, `wwa`, `ddn`, `tbz`, `fr`…). L'API ne la devine pas : un message sans langue reste `en_attente`.
+- **Le texte gardé est anonymisé** par l'API (numéros, courriels, noms annoncés) : le hub ne conserve jamais la transcription brute.
+- **Serveur éteint, en pause ou saturé** (502, 503, 429, aucune réponse) : le message reste `en_attente` et se relance plus tard. Une clé refusée (401) est une vraie erreur.
+- **Baatonum, waama, dendi, ditammari, mina, natemba, yom** : transcrits mais pas traduits. Le message passe en `erreur` avec le motif `langue_sans_traduction` : une personne doit le traiter.
+- **Classes ABMS** : la réponse contient les classes C1 à C6 et l'indicateur d'urgence ; ils sont rangés dans `message.extra["enarilab"]`, sans toucher au classement par catégories du hub.
+- **Limites** : 30 secondes d'audio par appel, 60 appels par minute et par clé par défaut (à relever pour les appels en direct : une phrase = un appel).
+- Appels en direct : chaque phrase est envoyée avec `source=ligne_verte`, `canal=telephone` et son identifiant d'appel.
+
 ### Démonstration sans la vraie API de langue
 
 ```powershell

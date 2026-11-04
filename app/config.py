@@ -33,6 +33,7 @@ class Parametres:
     # Prise n°1 : API de langue (détection, transcription, traduction en français)
     langue_api_url: str | None
     langue_api_cle: str | None
+    langue_api_type: str  # generique | enarilab
     # Prise n°2 : API de classification (IA)
     classification_api_url: str | None
     classification_api_cle: str | None
@@ -71,6 +72,7 @@ def charger_parametres() -> Parametres:
         admin_token=_env("HUB_ADMIN_TOKEN", "changez-moi"),
         langue_api_url=_env("HUB_LANGUE_API_URL"),
         langue_api_cle=_env("HUB_LANGUE_API_CLE"),
+        langue_api_type=_env("HUB_LANGUE_API_TYPE", "generique").lower(),
         classification_api_url=_env("HUB_CLASSIFICATION_API_URL"),
         classification_api_cle=_env("HUB_CLASSIFICATION_API_CLE"),
         sel_anonymisation=_env("HUB_SEL_ANONYMISATION", "sel-de-developpement"),
