@@ -15,7 +15,7 @@ def reponse(traduction="je veux éviter une grossesse", texte="un jló ná nyi a
         "id": "a1", "langue": {"code": langue}, "texte_source": texte,
         "transcription": {"texte": "TEXTE BRUT AVEC 97123456", "confiance": 0.98},
         "traduction": {"texte": traduction, "sens": "fon->fra"} if traduction else None,
-        "classification": {"taxonomie": {"version": "2026-11-03-brouillon"}, "classes": [{"id": "C1.1", "score": 0.7}], "principale": {"id": "C1.1"}},
+        "classification": {"taxonomie": {"version": "2026-11-03-brouillon"}, "classes": [{"code": "C1.1", "score": 0.7}], "principale": {"code": "C1.1"}},
         "urgence": {"detectee": False}, "a_relire": {"requis": True, "motifs": ["aucune_classe"]},
     }
     corps.update(extra)
@@ -44,7 +44,7 @@ def test_texte_en_fon_requete_et_reponse():
     assert message.texte_fr == "je veux éviter une grossesse"
     # le hub garde le texte anonymisé, jamais la transcription brute
     assert message.transcription == "un jló ná nyi alɔ nú xo ɖiɖe" and "97123456" not in (message.transcription or "")
-    assert message.extra["enarilab"]["principale"] == {"id": "C1.1"}
+    assert message.extra["enarilab"]["principale"] == {"code": "C1.1"}
     assert message.extra["enarilab"]["a_relire"]["requis"] is True
 
 
@@ -112,3 +112,15 @@ def test_mode_generique_inchange():
     message = Message(id=1, canal="texte", contenu="x", langue="fon")
     traiter_message(message, [e])
     assert message.texte_fr == "Bonjour"
+
+
+def test_texte_francais_passe_par_l_api_et_garde_le_texte_anonymise():
+    def api(requete: httpx.Request):
+        return httpx.Response(200, json=reponse(traduction=None, texte="Je veux arrêter la pilule, appelez-moi au [TELEPHONE]", langue="fra"))
+
+    message = Message(id=1, canal="texte", contenu="Je veux arrêter la pilule, appelez-moi au 97 12 34 56", langue="fr")
+    traiter_message(message, [etape(api)])
+    assert message.statut == "traite" and message.langue == "fr"
+    assert message.texte_fr == "Je veux arrêter la pilule, appelez-moi au [TELEPHONE]"
+    assert "97 12" not in message.texte_fr
+    assert message.extra["enarilab"]["classes"]

@@ -9,6 +9,8 @@ os.environ["HUB_SYNCHRO_AUTO"] = "false"
 os.environ["HUB_STOCKAGE_DIR"] = f"{_dossier}/stockage"
 # Valeurs vides (et non absentes) pour que le fichier .env local ne les remplisse pas.
 os.environ["HUB_LANGUE_API_URL"] = ""
+os.environ["HUB_LANGUE_API_CLE"] = "cle-test"
+os.environ["HUB_LANGUE_API_TYPE"] = "generique"
 os.environ["HUB_CLASSIFICATION_API_URL"] = ""
 os.environ["META_APP_ID"] = ""
 os.environ["META_APP_SECRET"] = ""

@@ -37,6 +37,10 @@ class EtapeLangue:
     def traiter(self, message: Message) -> bool:
         if message.texte_fr:
             return True
+        if self.type_api == api_enarilab.TYPE_ENARILAB and self.branchee:
+            # Même un texte déjà en français passe par l'API : c'est elle qui anonymise (numéros, courriels, noms
+            # annoncés) et qui calcule les classes ABMS. Le hub ne garde alors que le texte anonymisé.
+            return self._traiter_enarilab(message)
         if message.canal == "texte" and (message.langue or "") in LANGUES_FRANCAISES:
             message.langue = "fr"
             message.texte_fr = message.contenu
@@ -44,8 +48,6 @@ class EtapeLangue:
         if not self.branchee:
             return False
 
-        if self.type_api == api_enarilab.TYPE_ENARILAB:
-            return self._traiter_enarilab(message)
         resultat = self._appeler(message)
         message.langue = resultat.get("langue") or message.langue
         message.transcription = resultat.get("transcription") or message.transcription
